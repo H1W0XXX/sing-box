@@ -25,11 +25,12 @@ type ShadowsocksDestination struct {
 type ShadowsocksOutboundOptions struct {
 	DialerOptions
 	ServerOptions
-	Method        string                    `json:"method"`
-	Password      string                    `json:"password"`
-	Plugin        string                    `json:"plugin,omitempty"`
-	PluginOptions string                    `json:"plugin_opts,omitempty"`
-	Network       NetworkList               `json:"network,omitempty"`
-	UDPOverTCP    *UDPOverTCPOptions        `json:"udp_over_tcp,omitempty"`
-	Multiplex     *OutboundMultiplexOptions `json:"multiplex,omitempty"`
+	Method                string                    `json:"method"`
+	Password              string                    `json:"password"`
+	Plugin                string                    `json:"plugin,omitempty"`
+	PluginOptions         string                    `json:"plugin_opts,omitempty"`
+	Network               NetworkList               `json:"network,omitempty"`
+	ExperimentalTLSDirect bool                      `json:"experimental_tls_direct,omitempty"`
+	UDPOverTCP            *UDPOverTCPOptions        `json:"udp_over_tcp,omitempty"`
+	Multiplex             *OutboundMultiplexOptions `json:"multiplex,omitempty"`
 }
