@@ -29,6 +29,7 @@ type Shadowsocks struct {
 	method          shadowsocks.Method
 	serverAddr      M.Socksaddr
 	plugin          sip003.Plugin
+	tlsDirect       bool
 	uotClient       *uot.Client
 	multiplexDialer N.Dialer
 }
@@ -49,6 +50,7 @@ func NewShadowsocks(ctx context.Context, router adapter.Router, logger log.Conte
 		dialer:     dialer.New(router, options.DialerOptions),
 		method:     method,
 		serverAddr: options.ServerOptions.Build(),
+		tlsDirect:  options.ExperimentalTLSDirect,
 	}
 	if options.Plugin != "" {
 		outbound.plugin, err = sip003.CreatePlugin(options.Plugin, options.PluginOptions, router, outbound.dialer, outbound.serverAddr)
@@ -151,7 +153,11 @@ func (h *shadowsocksDialer) DialContext(ctx context.Context, network string, des
 		if err != nil {
 			return nil, err
 		}
-		return h.method.DialEarlyConn(outConn, destination), nil
+		conn := h.method.DialEarlyConn(outConn, destination)
+		if h.tlsDirect {
+			conn = newShadowsocksTLSDirectConn(conn, outConn)
+		}
+		return conn, nil
 	case N.NetworkUDP:
 		outConn, err := h.dialer.DialContext(ctx, N.NetworkUDP, h.serverAddr)
 		if err != nil {
